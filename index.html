@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Simulador · Auditoría perceptiva de anuncio App móvil</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      color-scheme: light dark;
+      --bg: #050814;
+      --panel: #101623;
+      --accent: #7b5cff;
+      --accent-soft: rgba(123, 92, 255, 0.18);
+      --accent-glow: rgba(123, 92, 255, 0.4);
+      --text: #f5f5f5;
+      --muted: #a4aec6;
+      --border: #242c3f;
+      --success: #4caf50;
+      --warning: #ffc107;
+      --error: #f44336;
+      --card-bg: rgba(10, 20, 35, 0.6);
+      --hint-color: #ffd966;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1b2642 0, #050814 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 1rem;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .layout {
+      max-width: 1300px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      margin: 0 0 0.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      background: linear-gradient(135deg, #ffffff 0%, #a0b3d9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      border-left: 3px solid var(--accent);
+      padding-left: 0.8rem;
+    }
+
+    /* Grid principal */
+    .grid {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 980px) {
+      .grid {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      }
+    }
+
+    /* CARTEL */
+    .cartel-wrapper {
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #020412;
+      padding: 1rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+    }
+
+    .cartel-frame {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #000;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .cartel-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: filter 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      will-change: transform, filter, opacity;
+    }
+
+    .badge {
+      position: absolute;
+      left: 0.7rem;
+      bottom: 0.7rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* PANEL */
+    .panel {
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.06), transparent 60%), var(--panel);
+      padding: 1.2rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .panel h2 {
+      font-size: 1rem;
+      margin: 0 0 0.3rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Control general daltonismo */
+    .filter-section {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 16px;
+      padding: 1rem;
+      border: 1px solid var(--accent);
+    }
+
+    .filter-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .filter-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      padding: 0.5rem 0.3rem;
+      border-radius: 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--text);
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    .filter-info {
+      margin-top: 0.8rem;
+      font-size: 0.7rem;
+      color: var(--hint-color);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 0.5rem;
+      border-radius: 1rem;
+    }
+
+    /* Capas */
+    .layers-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-height: 450px;
+      overflow-y: auto;
+      padding-right: 0.3rem;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .layers-container::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .layers-container::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .layers-container::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 4px;
+    }
+
+    .layer-control {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 16px;
+      padding: 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .layer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      font-size: 0.85rem;
+    }
+
+    .layer-name {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .layer-color {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .layer-color-1 { background: #9b59b6; }
+    .layer-color-2 { background: #f1c40f; }
+    .layer-color-3 { background: #ff7b3a; }
+    .layer-color-4 { background: #50c878; }
+    .layer-color-5 { background: #4a90e2; }
+
+    .layer-tag {
+      font-size: 0.6rem;
+      color: var(--accent);
+      background: rgba(123, 92, 255, 0.15);
+      padding: 0.2rem 0.5rem;
+      border-radius: 1rem;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0.3rem;
+    }
+
+    .sliders-grid label {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 4px;
+      -webkit-appearance: none;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 50%, var(--border) 50%);
+      border-radius: 2px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: white;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+      cursor: pointer;
+      margin-top: -6px;
+    }
+
+    .check-row {
+      margin-top: 0.5rem;
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    /* Perfil Osgood */
+    .osgood-section {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 20px;
+      padding: 1.2rem;
+      margin-top: 0.5rem;
+    }
+
+    .osgood-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .polarity-item {
+      margin-bottom: 1.2rem;
+    }
+
+    .polarity-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.3rem;
+      font-size: 0.75rem;
+    }
+
+    .polarity-left {
+      color: #ff6b6b;
+      flex: 1;
+    }
+
+    .polarity-right {
+      color: #4caf50;
+      flex: 1;
+      text-align: right;
+    }
+
+    .polarity-value {
+      background: var(--accent);
+      color: white;
+      padding: 0.1rem 0.6rem;
+      border-radius: 1rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin: 0 0.3rem;
+    }
+
+    .polarity-bar-container {
+      width: 100%;
+      height: 36px;
+      position: relative;
+      margin: 5px 0;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .polarity-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: linear-gradient(90deg, #ff6b6b 0%, #f1c40f 50%, #4caf50 100%);
+      border-radius: 3px;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .polarity-marker {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: white;
+      border: 3px solid var(--accent);
+      border-radius: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      box-shadow: 0 0 15px var(--accent-glow);
+      touch-action: none;
+    }
+
+    /* Campos de respuesta */
+    .conclusiones-section {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 20px;
+      padding: 1.2rem;
+    }
+
+    .conclusiones-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .conclusion-item {
+      margin-bottom: 1rem;
+    }
+
+    .conclusion-item label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .conclusion-item textarea {
+      width: 100%;
+      padding: 0.8rem;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      font-size: 0.8rem;
+      resize: vertical;
+      min-height: 70px;
+      font-family: inherit;
+    }
+
+    .conclusion-item textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      justify-content: flex-end;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border-radius: 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--text);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-success {
+      background: #4caf50;
+      border-color: #4caf50;
+    }
+
+    .footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--success);
+      color: white;
+      padding: 0.8rem 1.5rem;
+      border-radius: 2rem;
+      font-size: 0.8rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 768px) {
+      .filter-buttons {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .action-buttons {
+        flex-direction: column;
+      }
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="layout">
+  <h1>Simulador · Auditoría perceptiva de anuncio (App móvil)</h1>
+  <div class="subtitle">Semana 5: Experimenta con las capas, simula daltonismo y analiza según Gestalt</div>
+
+  <div class="grid">
+    <!-- CARTEL -->
+    <div class="cartel-wrapper">
+      <div class="cartel-frame" id="posterFrame">
+        <img id="layer5" class="cartel-layer" src="9_5.png" alt="Fondo" style="z-index:1">
+        <img id="layer4" class="cartel-layer" src="9_4.png" alt="Músico" style="z-index:2">
+        <img id="layer3" class="cartel-layer" src="9_3.png" alt="Texto" style="z-index:3">
+        <img id="layer2" class="cartel-layer" src="9_2.png" alt="Redes" style="z-index:4">
+        <img id="layer1" class="cartel-layer" src="9_1.png" alt="Logo" style="z-index:5">
+        <div class="badge">Capas 5→1 · Fondo a logo</div>
+      </div>
+    </div>
+
+    <!-- PANEL DE CONTROL -->
+    <div class="panel">
+      <h2>🔧 Controles de prueba perceptiva</h2>
+
+      <!-- FILTROS DALTONISMO -->
+      <div class="filter-section">
+        <div class="filter-title">
+          <span>👁️</span>
+          <span>Simulación de daltonismo (compatible con Android)</span>
+        </div>
+        <div class="filter-buttons">
+          <button class="filter-btn" id="filter-normal" onclick="setColorFilter('normal')">🌓 Normal</button>
+          <button class="filter-btn" id="filter-protanopia" onclick="setColorFilter('protanopia')">🔴 Protanopia</button>
+          <button class="filter-btn" id="filter-deuteranopia" onclick="setColorFilter('deuteranopia')">🟢 Deuteranopia</button>
+          <button class="filter-btn" id="filter-tritanopia" onclick="setColorFilter('tritanopia')">🔵 Tritanopia</button>
+          <button class="filter-btn" id="filter-achromatopsia" onclick="setColorFilter('achromatopsia')">⚫ Acromatopsia</button>
+        </div>
+        <div class="filter-info">
+          <span>💡</span> Los filtros simulan cómo perciben los colores personas con daltonismo. Útil para diseñar accesible.
+        </div>
+      </div>
+
+      <!-- CAPAS (5 capas) -->
+      <div class="layers-container" id="layersContainer"></div>
+
+      <!-- PERFIL OSGOOD INTERACTIVO (funcional en Android) -->
+      <div class="osgood-section">
+        <div class="osgood-title">
+          <span>📊</span>
+          <span>Perfil de polaridades de Osgood (toca/arrastra)</span>
+        </div>
+        <div id="osgoodContainer"></div>
+      </div>
+
+      <!-- CAMPOS DE RESPUESTA (CONCLUSIONES) -->
+      <div class="conclusiones-section">
+        <div class="conclusiones-title">
+          <span>📝</span>
+          <span>Tus conclusiones (rellena tras experimentar)</span>
+        </div>
+
+        <div class="student-info" style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:1rem;">
+          <div>
+            <label style="font-size:0.8rem; color:var(--muted);">👤 Nombre</label>
+            <input type="text" id="studentName" placeholder="Ej: Juan Pérez" style="width:100%; padding:0.6rem; border-radius:12px; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); color:white;">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; color:var(--muted);">📧 Correo</label>
+            <input type="email" id="studentEmail" placeholder="ejemplo@correo.com" style="width:100%; padding:0.6rem; border-radius:12px; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); color:white;">
+          </div>
+        </div>
+
+        <div class="conclusion-item">
+          <label>1. Jerarquía visual (¿qué elemento capta primero? ¿por qué?)</label>
+          <textarea id="resp1" placeholder="Escribe tu análisis..."></textarea>
+        </div>
+        <div class="conclusion-item">
+          <label>2. Principios Gestalt identificados (proximidad, similitud, continuidad, cierre...)</label>
+          <textarea id="resp2" placeholder="Ej: en capa 2 veo similitud por íconos..."></textarea>
+        </div>
+        <div class="conclusion-item">
+          <label>3. Relación figura‑fondo y códigos visuales (colores, símbolos culturales)</label>
+          <textarea id="resp3" placeholder="Analiza contraste, ambigüedad, significados..."></textarea>
+        </div>
+        <div class="conclusion-item">
+          <label>4. Impacto de los filtros de daltonismo (¿se pierde información?)</label>
+          <textarea id="resp4" placeholder="Prueba los 5 filtros y comenta..."></textarea>
+        </div>
+        <div class="conclusion-item">
+          <label>5. Comparación de configuraciones (texto nítido vs. logo nítido) y mejora propuesta</label>
+          <textarea id="resp5" placeholder="¿Qué funciona mejor y por qué?"></textarea>
+        </div>
+
+        <!-- BOTONES DE ACCIÓN -->
+        <div class="action-buttons">
+          <button class="btn" onclick="clearForm()">🗑️ Limpiar</button>
+          <button class="btn btn-success" onclick="generatePDF()">📄 PDF</button>
+          <button class="btn btn-primary" onclick="sendEmail()">📧 Enviar a c12139@utp.edu.pe</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p><strong>Docente:</strong> Mg Mario Quiroz · <strong>Curso:</strong> Semiótica de la Imagen · 2026 · Semana 5</p>
+  </footer>
+
+  <div id="toast" class="toast">✅ Acción completada</div>
+</div>
+
+<!-- FILTROS SVG (compatibles Android) -->
+<svg style="position:absolute; width:0; height:0; overflow:hidden;">
+  <defs>
+    <filter id="protanopia-filter">
+      <feColorMatrix type="matrix" values="0.567,0.433,0,0,0  0.558,0.442,0,0,0  0,0.242,0.758,0,0  0,0,0,1,0"/>
+    </filter>
+    <filter id="deuteranopia-filter">
+      <feColorMatrix type="matrix" values="0.625,0.375,0,0,0  0.7,0.3,0,0,0  0,0.3,0.7,0,0  0,0,0,1,0"/>
+    </filter>
+    <filter id="tritanopia-filter">
+      <feColorMatrix type="matrix" values="0.95,0.05,0,0,0  0,0.433,0.567,0,0  0,0.475,0.525,0,0  0,0,0,1,0"/>
+    </filter>
+  </defs>
+</svg>
+
+<script>
+  // CONFIGURACIÓN DE 5 CAPAS (según imágenes disponibles)
+  const layers = [
+    { id:1, name:'Logo / marca', hint:'Cierre / pregnancia del logo', color:'9b59b6', tag:'1_1.png', blur:0, opacity:100, contrast:125, scale:100 },
+    { id:2, name:'Redes sociales (CTA)', hint:'Similitud (íconos iguales, mismo color)', color:'f1c40f', tag:'1_2.png', blur:0, opacity:100, contrast:115, scale:100 },
+    { id:3, name:'Titular / texto', hint:'Figura principal (jerarquía del titular)', color:'ff7b3a', tag:'1_3.png', blur:0, opacity:100, contrast:120, scale:100 },
+    { id:4, name:'Músico / usuario', hint:'Continuidad (dirección de la guitarra)', color:'50c878', tag:'1_4.png', blur:0, opacity:100, contrast:110, scale:103 },
+    { id:5, name:'Fondo / ornamentos', hint:'Proximidad / repetición de puntos', color:'4a90e2', tag:'1_5.png', blur:2, opacity:90, contrast:100, scale:100 }
+  ];
+
+  let blurValues = {1:0,2:0,3:0,4:0,5:0};
+  let currentFilter = 'normal';
+
+  // INICIALIZAR INTERFAZ DE CAPAS
+  function initLayers() {
+    const container = document.getElementById('layersContainer');
+    if (!container) return;
+    container.innerHTML = layers.map(l => `
+      <div class="layer-control" data-layer="${l.id}">
+        <div class="layer-header">
+          <div class="layer-name">
+            <span class="layer-color layer-color-${l.id}"></span>
+            <span>Capa ${l.id} · ${l.name}</span>
+          </div>
+          <span class="layer-tag">${l.tag}</span>
+        </div>
+        <div class="sliders-grid">
+          <label>Desenfoque</label>
+          <input type="range" min="0" max="12" value="${l.blur}" id="blur${l.id}" oninput="updateLayer(${l.id})">
+          <label>Opacidad %</label>
+          <input type="range" min="20" max="100" value="${l.opacity}" id="opacity${l.id}" oninput="updateLayer(${l.id})">
+          <label>Contraste %</label>
+          <input type="range" min="70" max="140" value="${l.contrast}" id="contrast${l.id}" oninput="updateLayer(${l.id})">
+          <label>Escala %</label>
+          <input type="range" min="90" max="115" value="${l.scale}" id="scale${l.id}" oninput="updateLayer(${l.id})">
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="gestalt${l.id}">
+          <label for="gestalt${l.id}">${l.hint}</label>
+        </div>
+      </div>
+    `).join('');
+    layers.forEach(l => updateLayer(l.id));
+  }
+
+  function updateLayer(n) {
+    const img = document.getElementById(`layer${n}`);
+    if (!img) return;
+    const blur = document.getElementById(`blur${n}`)?.value || 0;
+    const op = document.getElementById(`opacity${n}`)?.value || 100;
+    const cont = document.getElementById(`contrast${n}`)?.value || 100;
+    const scale = document.getElementById(`scale${n}`)?.value || 100;
+    blurValues[n] = parseFloat(blur);
+
+    let filter = `blur(${blur}px) contrast(${cont/100})`;
+    if (currentFilter !== 'normal') {
+      if (currentFilter === 'achromatopsia') filter += ' grayscale(1) contrast(1.2) brightness(0.9)';
+      else filter += ` url(#${currentFilter}-filter)`;
+    }
+    img.style.filter = filter;
+    img.style.opacity = op / 100;
+    img.style.transform = `scale(${scale/100})`;
+  }
+
+  function setColorFilter(type) {
+    currentFilter = type;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`filter-${type}`).classList.add('active');
+    for (let i=1; i<=5; i++) updateLayer(i);
+  }
+
+  // PERFIL OSGOOD INTERACTIVO (funcional en Android)
+  const dimensions = [
+    { id:'dim1', left:'Riesgos', right:'Seguridad / Certeza', start:0.0 },
+    { id:'dim2', left:'Sesgos culturales', right:'Neutralidad cultural', start:0.0 },
+    { id:'dim3', left:'Investigación cultural', right:'Ignorancia cultural', start:0.0 },
+    { id:'dim4', left:'Adaptación regional', right:'Estandarización global', start:0.5 },
+    { id:'dim5', left:'Accesibilidad visual', right:'Inaccesibilidad visual', start:0.5 },
+    { id:'dim6', left:'Tecnología asistiva', right:'Tecnología convencional', start:0.0 }
+  ];
+
+  function initOsgood() {
+    const container = document.getElementById('osgoodContainer');
+    if (!container) return;
+    container.innerHTML = dimensions.map(d => `
+      <div class="polarity-item">
+        <div class="polarity-labels">
+          <span class="polarity-left">${d.left}</span>
+          <span class="polarity-value" id="${d.id}-value">${d.start.toFixed(2)}</span>
+          <span class="polarity-right">${d.right}</span>
+        </div>
+        <div class="polarity-bar-container" id="${d.id}-container"
+             ontouchstart="touchStart(event, '${d.id}')"
+             ontouchmove="touchMove(event, '${d.id}')"
+             ontouchend="touchEnd()"
+             onmousedown="mouseStart(event, '${d.id}')"
+             onmousemove="mouseMove(event, '${d.id}')"
+             onmouseup="mouseEnd()"
+             onmouseleave="mouseEnd()">
+          <div class="polarity-bar-bg"></div>
+          <div class="polarity-marker" id="${d.id}-marker" style="left:${d.start*100}%"></div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  let activeDim = null, isDragging = false;
+
+  function updatePosition(dim, clientX) {
+    const container = document.getElementById(`${dim}-container`);
+    const rect = container.getBoundingClientRect();
+    let x = clientX - rect.left;
+    x = Math.max(0, Math.min(x, rect.width));
+    const percent = (x / rect.width) * 100;
+    const value = percent / 100;
+    document.getElementById(`${dim}-marker`).style.left = `${percent}%`;
+    document.getElementById(`${dim}-value`).textContent = value.toFixed(2);
+  }
+
+  window.touchStart = (e, dim) => { e.preventDefault(); activeDim = dim; isDragging = true; updatePosition(dim, e.touches[0].clientX); };
+  window.touchMove = (e, dim) => { if (!isDragging || activeDim !== dim) return; e.preventDefault(); updatePosition(dim, e.touches[0].clientX); };
+  window.touchEnd = () => { isDragging = false; activeDim = null; };
+  window.mouseStart = (e, dim) => { e.preventDefault(); activeDim = dim; isDragging = true; updatePosition(dim, e.clientX); };
+  window.mouseMove = (e, dim) => { if (!isDragging || activeDim !== dim) return; e.preventDefault(); updatePosition(dim, e.clientX); };
+  window.mouseEnd = () => { isDragging = false; activeDim = null; };
+
+  // FUNCIONES DE FORMULARIO
+  function clearForm() {
+    document.getElementById('studentName').value = '';
+    document.getElementById('studentEmail').value = '';
+    document.getElementById('resp1').value = '';
+    document.getElementById('resp2').value = '';
+    document.getElementById('resp3').value = '';
+    document.getElementById('resp4').value = '';
+    document.getElementById('resp5').value = '';
+    showToast('Campos limpiados');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  function sendEmail() {
+    const name = document.getElementById('studentName').value.trim();
+    const email = document.getElementById('studentEmail').value.trim();
+    if (!name || !email) { alert('Completa nombre y correo'); return; }
+    const q1 = document.getElementById('resp1').value;
+    const q2 = document.getElementById('resp2').value;
+    const q3 = document.getElementById('resp3').value;
+    const q4 = document.getElementById('resp4').value;
+    const q5 = document.getElementById('resp5').value;
+    const osgoodVals = dimensions.map(d => document.getElementById(d.id+'-value').textContent).join(', ');
+    const body = `Nombre: ${name}%0AEmail: ${email}%0A%0A1. Jerarquía: ${q1}%0A2. Gestalt: ${q2}%0A3. Figura‑fondo: ${q3}%0A4. Daltonismo: ${q4}%0A5. Comparación: ${q5}%0A%0AOsgood: ${osgoodVals}%0AFiltro activo: ${currentFilter}`;
+    window.location.href = `mailto:c12139@utp.edu.pe?subject=Auditoría perceptiva - ${name}&body=${body}`;
+    showToast('📧 Cliente de correo abierto');
+  }
+
+  function generatePDF() { alert('Función PDF simulada. En versión completa se usaría jsPDF + html2canvas'); }
+
+  // INICIALIZAR
+  document.addEventListener('DOMContentLoaded', () => {
+    initLayers();
+    initOsgood();
+  });
+</script>
+</body>
+</html>
